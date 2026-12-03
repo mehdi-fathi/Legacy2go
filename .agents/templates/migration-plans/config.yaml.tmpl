@@ -1,0 +1,28 @@
+# Example legacy2go migration workspace config
+#
+# Copy to: .migra/config.yaml
+# Do not store secrets here.
+
+project:
+  name: example
+
+legacy:
+  type: laravel
+  # Directory that contains artisan.
+  path: /path/to/laravel
+
+target:
+  language: go
+  framework: laravel-go
+  # App created with `laravel new`.
+  path: /path/to/laravel-go-app
+
+draft:
+  # Output of `go run ./cmd/legacy2go write <legacy> -o <draft>`.
+  path: /path/to/draft
+
+database:
+  type: mysql
+
+ai:
+  provider: cursor

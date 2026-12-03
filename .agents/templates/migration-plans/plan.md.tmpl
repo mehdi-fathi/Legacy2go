@@ -1,0 +1,70 @@
+# Migration plan — {{plan_id}}
+
+- **Endpoint:** {{method}} {{path}}
+- **Endpoint folder:** `.migra/migration/{{endpoint_id}}/`
+- **Endpoint doc:** [ENDPOINT-DOC.md](./ENDPOINT-DOC.md) (must be approved)
+- **Specification:** `{{specification_id}}`
+- **Risk:** {{risk}}
+- **Status:** {{status}}
+
+## Factor checklist (this slice)
+
+| # | Factor | Artifact | Status |
+|---|--------|----------|--------|
+| 1 | Endpoint doc | [ENDPOINT-DOC.md](./ENDPOINT-DOC.md) | {{doc_status}} |
+| 2 | Planning files | this folder | {{plan_pack_status}} |
+| 3 | Logic parity | [logic-parity.md](./logic-parity.md) | {{logic_status}} |
+| 4 | Response parity | [response-parity.md](./response-parity.md) | {{response_status}} |
+| 5 | Passing tests | Go tests + [checklist.md](./checklist.md) | {{tests_status}} |
+
+Progress detail: [report.md](./report.md)
+
+## Prerequisites
+
+- [ ] Endpoint doc approved
+- [ ] {{prerequisite_1}}
+
+## Dependencies
+
+- {{dependency_1}}
+
+## Affected Go components (target)
+
+| Layer | Component |
+|-------|-----------|
+| routes / handlers | {{http_component}} |
+| models | {{app_component}} |
+| migrations | {{domain_component}} |
+| jobs, mail, events, commands | {{infra_component}} |
+
+## Database concerns
+
+- {{database_concern_1}}
+
+## Compatibility requirements
+
+- {{compatibility_1}}
+
+## Implementation steps
+
+| Order | Description | Factor focus | Risk |
+|------:|-------------|--------------|------|
+| 1 | {{step_1}} | logic | {{step_1_risk}} |
+| 2 | {{step_2}} | response | {{step_2_risk}} |
+| 3 | {{step_3}} | tests | {{step_3_risk}} |
+
+## Verification requirements
+
+- Logic parity sheet closed
+- Response parity sheet closed (same inputs → same status/body)
+- All slice tests pass
+- Report % updated
+
+## Notes
+
+{{notes}}
+
+---
+
+Companion JSON (optional): `.migra/migration/{{plan_id}}.json`  
+Schema: `.agents/schemas/migration-plan.schema.json`

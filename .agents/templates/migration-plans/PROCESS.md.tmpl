@@ -1,0 +1,59 @@
+# Migration process — {{project_name}}
+
+Laravel → Laravel Go. Agents and humans follow factor gates in order. **No Go code before the endpoint doc is approved.**
+
+## Per-endpoint pipeline
+
+```text
+0. Select endpoint from PRIORITIES.md
+1. GENERATE ENDPOINT DOC     ← Factor 1 (hard gate)
+2. CREATE PLANNING FILES     ← Factor 2 (plan, checklist, parity sheets, report)
+3. Implement Laravel Go for LOGIC PARITY
+4. Verify RESPONSE PARITY vs legacy
+5. Generate / run TESTS until all pass
+6. Update REPORT (% migrated) + migration review + PR
+```
+
+## Factor gates
+
+| Gate | Factor | Artifact | Pass criteria |
+|------|--------|----------|---------------|
+| Doc | Endpoint doc | `.migra/migration/<id>/plan/ENDPOINT-DOC.md` | Classes, methods, lines, flow, errors, side effects documented with evidence; human approved |
+| Plan | Planning files | `.migra/migration/<id>/plan/` | Folder created; `ENDPOINT-DOC.md`, `plan.md`, `checklist.md`, `logic-parity.md`, `response-parity.md`, `report.md` exist |
+| Logic | Logic parity | `logic-parity.md` + verification | Every listed rule/side effect marked matched or explicitly waived |
+| Response | Response parity | `response-parity.md` + comparison | Status, body, and error cases match legacy for covered scenarios |
+| Tests | Passing tests | Go (and parity) tests | All slice tests green; no skipped critical cases without note |
+
+## Roles
+
+| Role | Responsibility |
+|------|----------------|
+| Doc author / reviewer | Builds and approves comprehensive endpoint doc |
+| Planner | Fills plan, checklist, initial parity matrices, baseline % |
+| Implementer | Laravel Go for logic parity against doc + plan |
+| Verifier | Response parity comparison; updates parity sheets |
+| Tester | Ensures generated/extended tests pass |
+| Reviewer | Final PR: all five factors satisfied |
+
+## Hard rules
+
+1. Endpoint doc comes **first** — it reduces token/cost and rework for complex legacy flows.
+2. Never invent legacy behavior; use `CONFIRMED` / `INFERRED` / `UNKNOWN` / `CONFLICTING`.
+3. Logic parity and response parity are **separate** checklists; both required.
+4. Follow the target app's Laravel for Go layout and its installed docs (`writing-laravel-go-apps`, `docs-path.sh`). Do not invent a layout or a framework call.
+5. Update `report.md` percent whenever a gate closes or work stalls.
+6. No merge unless doc, plan pack, both parities, and tests are done for that slice.
+
+## PR checklist
+
+- [ ] Endpoint doc linked and approved
+- [ ] `plan.md` + `checklist.md` linked
+- [ ] `logic-parity.md` complete (no open gaps)
+- [ ] `response-parity.md` complete (no open gaps)
+- [ ] Tests passing
+- [ ] `report.md` percent updated
+- [ ] No secrets in `.migra/` or commit
+
+## Escalation
+
+If static analysis and runtime disagree, mark `CONFLICTING` in the endpoint doc and parity sheets, pause coding for that claim, and resolve with a human.

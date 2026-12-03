@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://migra.dev/schemas/verification.schema.json",
+  "title": "MigraVerification",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "specification_id", "comparisons", "result"],
+  "properties": {
+    "id": { "type": "string", "minLength": 1 },
+    "specification_id": { "type": "string", "minLength": 1 },
+    "comparisons": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["dimension", "status"],
+        "properties": {
+          "dimension": {
+            "type": "string",
+            "enum": [
+              "http_status",
+              "response_body",
+              "response_schema",
+              "database_changes",
+              "redis_changes",
+              "events",
+              "jobs",
+              "external_api_calls",
+              "error_behavior"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": ["match", "mismatch", "skipped", "unknown"]
+          },
+          "legacy": {},
+          "target": {},
+          "notes": { "type": "string" }
+        }
+      }
+    },
+    "result": {
+      "type": "string",
+      "enum": ["pass", "fail", "partial", "unknown"]
+    },
+    "differences": {
+      "type": "array",
+      "items": { "type": "string" }
+    }
+  }
+}

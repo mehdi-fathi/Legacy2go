@@ -1,0 +1,64 @@
+# Migration report — {{plan_id}}
+
+Endpoint: **{{method}} {{path}}** (`{{endpoint_id}}`)  
+Updated: {{report_date}}
+
+> Tracks **how far** this endpoint has been migrated. Recalculate whenever a factor gate moves.
+
+## Overall progress
+
+| Factor | Weight (suggested) | Progress | Weighted |
+|--------|-------------------:|---------:|---------:|
+| 1. Endpoint doc | 15% | {{doc_pct}}% | {{doc_w}} |
+| 2. Planning files | 10% | {{plan_pct}}% | {{plan_w}} |
+| 3. Logic parity | 30% | {{logic_pct}}% | {{logic_w}} |
+| 4. Response parity | 25% | {{response_pct}}% | {{response_w}} |
+| 5. Passing tests | 20% | {{tests_pct}}% | {{tests_w}} |
+| **Total migrated** | **100%** | | **{{total_pct}}%** |
+
+Suggested weights favor logic + response parity; adjust per project if needed and keep them consistent across endpoints.
+
+### How to compute a factor %
+
+- **Doc:** 0 draft → 50 complete → 100 approved  
+- **Planning:** 0 missing → 50 stubs → 100 all five files filled  
+- **Logic / response:** `PASS (+ WAIVED) / total rows × 100` from the parity sheets  
+- **Tests:** passing critical tests / total critical tests × 100  
+
+`total_pct = sum(weight_i × factor_pct_i)`
+
+## Status snapshot
+
+| Field | Value |
+|-------|-------|
+| Slice status | {{slice_status}} |
+| Blocker | {{blocker}} |
+| Next action | {{next_action}} |
+| Owner | {{owner}} |
+
+## Linked artifacts
+
+| Artifact | Path |
+|----------|------|
+| Endpoint doc | [ENDPOINT-DOC.md](./ENDPOINT-DOC.md) |
+| Plan | [plan.md](./plan.md) |
+| Checklist | [checklist.md](./checklist.md) |
+| Logic parity | [logic-parity.md](./logic-parity.md) |
+| Response parity | [response-parity.md](./response-parity.md) |
+| Verification | `.migra/verification/{{endpoint_id}}` |
+
+## Change log
+
+| Date | Total % | Note |
+|------|--------:|------|
+| {{report_date}} | {{total_pct}}% | {{changelog_note}} |
+
+## Program rollup (optional)
+
+When reporting across endpoints, average or weight by risk:
+
+| Endpoint | Total % | Status |
+|----------|--------:|--------|
+| {{endpoint_id}} | {{total_pct}}% | {{slice_status}} |
+| … | … | … |
+| **Program** | **{{program_pct}}%** | |

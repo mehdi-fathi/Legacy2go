@@ -1,0 +1,81 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://migra.dev/schemas/dependency.schema.json",
+  "title": "MigraDependencyGraph",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["nodes", "edges"],
+  "properties": {
+    "scope": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "method": { "type": "string" },
+        "path": { "type": "string" },
+        "description": { "type": "string" }
+      }
+    },
+    "nodes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "kind", "label"],
+        "properties": {
+          "id": { "type": "string" },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "endpoint",
+              "controller",
+              "middleware",
+              "service",
+              "repository",
+              "model",
+              "database",
+              "event",
+              "listener",
+              "job",
+              "cache",
+              "external",
+              "other"
+            ]
+          },
+          "label": { "type": "string" },
+          "file": { "type": "string" },
+          "symbol": { "type": "string" }
+        }
+      }
+    },
+    "edges": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["from", "to", "relation"],
+        "properties": {
+          "from": { "type": "string" },
+          "to": { "type": "string" },
+          "relation": {
+            "type": "string",
+            "enum": [
+              "calls",
+              "uses",
+              "dispatches",
+              "listens",
+              "queues",
+              "reads",
+              "writes",
+              "invalidates",
+              "depends_on"
+            ]
+          },
+          "evidence": {
+            "type": "array",
+            "items": { "$ref": "evidence.schema.json" }
+          }
+        }
+      }
+    }
+  }
+}

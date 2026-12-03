@@ -1,0 +1,143 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://migra.dev/schemas/response-parity.schema.json",
+  "title": "MigraResponseParity",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "endpoint_id",
+    "method",
+    "path",
+    "generated_at",
+    "legacy_base_url",
+    "go_base_url",
+    "metrics",
+    "scenarios",
+    "result"
+  ],
+  "properties": {
+    "id": { "type": "string", "minLength": 1 },
+    "endpoint_id": { "type": "string", "minLength": 1 },
+    "method": { "type": "string", "minLength": 1 },
+    "path": { "type": "string", "minLength": 1 },
+    "generated_at": { "type": "string", "minLength": 1 },
+    "legacy_base_url": { "type": "string" },
+    "go_base_url": { "type": "string" },
+    "aggregation": {
+      "type": "string",
+      "enum": ["global_leaves", "per_scenario_mean"]
+    },
+    "ignore_paths": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "metrics": { "$ref": "#/$defs/metrics" },
+    "scenarios": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/scenarioResult" }
+    },
+    "result": {
+      "type": "string",
+      "enum": ["pass", "fail", "partial", "error"]
+    },
+    "report_html": { "type": "string" },
+    "notes": { "type": "string" }
+  },
+  "$defs": {
+    "metrics": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "fields_total",
+        "fields_matched",
+        "fields_mismatched",
+        "fields_missing_in_go",
+        "fields_missing_in_legacy",
+        "fields_ignored",
+        "match_percent",
+        "scenarios_total",
+        "scenarios_pass",
+        "scenarios_fail",
+        "scenarios_partial",
+        "scenarios_error"
+      ],
+      "properties": {
+        "fields_total": { "type": "integer", "minimum": 0 },
+        "fields_matched": { "type": "integer", "minimum": 0 },
+        "fields_mismatched": { "type": "integer", "minimum": 0 },
+        "fields_missing_in_go": { "type": "integer", "minimum": 0 },
+        "fields_missing_in_legacy": { "type": "integer", "minimum": 0 },
+        "fields_type_mismatch": { "type": "integer", "minimum": 0 },
+        "fields_ignored": { "type": "integer", "minimum": 0 },
+        "match_percent": { "type": "number", "minimum": 0, "maximum": 100 },
+        "status_match_rate": { "type": "number", "minimum": 0, "maximum": 100 },
+        "scenarios_total": { "type": "integer", "minimum": 0 },
+        "scenarios_pass": { "type": "integer", "minimum": 0 },
+        "scenarios_fail": { "type": "integer", "minimum": 0 },
+        "scenarios_partial": { "type": "integer", "minimum": 0 },
+        "scenarios_error": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "fieldDiff": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["path", "status"],
+      "properties": {
+        "path": { "type": "string", "minLength": 1 },
+        "legacy": {},
+        "go": {},
+        "status": {
+          "type": "string",
+          "enum": [
+            "match",
+            "mismatch",
+            "missing_in_go",
+            "missing_in_legacy",
+            "type_mismatch",
+            "ignored"
+          ]
+        }
+      }
+    },
+    "scenarioResult": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "legacy_status",
+        "go_status",
+        "status_match",
+        "match_percent",
+        "verdict",
+        "fields",
+        "metrics"
+      ],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "method": { "type": "string" },
+        "path": { "type": "string" },
+        "legacy_status": { "type": "integer" },
+        "go_status": { "type": "integer" },
+        "status_match": { "type": "boolean" },
+        "match_percent": { "type": "number", "minimum": 0, "maximum": 100 },
+        "verdict": {
+          "type": "string",
+          "enum": ["PASS", "FAIL", "PARTIAL", "ERROR", "WAIVED"]
+        },
+        "content_type_legacy": { "type": "string" },
+        "content_type_go": { "type": "string" },
+        "legacy_body": { "type": "string" },
+        "go_body": { "type": "string" },
+        "fields": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/fieldDiff" }
+        },
+        "metrics": { "$ref": "#/$defs/metrics" },
+        "error": { "type": "string" },
+        "notes": { "type": "string" }
+      }
+    }
+  }
+}

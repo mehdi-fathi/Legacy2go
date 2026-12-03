@@ -1,0 +1,39 @@
+# Migration priorities — {{project_name}}
+
+Ordered list of Laravel endpoints to migrate to Laravel Go. Update after discovery and dependency-graph changes.
+
+## Sequencing rules
+
+1. Prefer **low coupling, high clarity** endpoints for the pilot.
+2. Prefer endpoints with **existing Laravel tests** (tests are evidence).
+3. Prefer slices where a **dense endpoint doc** is feasible before coding.
+4. Defer endpoints that need shared Go foundations (auth, payments, workers) unless that foundation *is* the pilot.
+5. Do not start Go until Factor 1 (endpoint doc) is **approved**.
+6. Revisit this list when logic/response parity reveals shared blockers.
+
+## Priority ladder
+
+| Rank | Endpoint / domain | Why now | Risk | Depends on | Doc | Migrated % | Status |
+|-----:|-------------------|---------|------|------------|-----|-----------:|--------|
+| 1 | {{slice_1}} | {{why_1}} | {{risk_1}} | {{deps_1}} | {{doc_1}} | {{pct_1}} | {{status_1}} |
+| 2 | {{slice_2}} | {{why_2}} | {{risk_2}} | {{deps_2}} | {{doc_2}} | {{pct_2}} | {{status_2}} |
+| 3 | {{slice_3}} | {{why_3}} | {{risk_3}} | {{deps_3}} | {{doc_3}} | {{pct_3}} | {{status_3}} |
+
+`Migrated %` comes from each slice’s `report.md`.
+
+## Explicitly deferred
+
+| Slice | Defer until | Reason |
+|-------|-------------|--------|
+| {{deferred_1}} | {{until_1}} | {{reason_1}} |
+
+## Shared foundations (unblockers)
+
+- {{foundation_1}}
+- {{foundation_2}}
+
+## Change log
+
+| Date | Change |
+|------|--------|
+| {{date}} | Initial priorities |

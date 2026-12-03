@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://migra.dev/schemas/endpoint.schema.json",
+  "title": "MigraEndpoint",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["method", "path"],
+  "properties": {
+    "method": {
+      "type": "string",
+      "enum": ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS", "HEAD"]
+    },
+    "path": { "type": "string", "minLength": 1 },
+    "controller": { "type": "string" },
+    "middleware": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "name": { "type": "string" },
+    "file": { "type": "string" },
+    "line_start": { "type": "integer", "minimum": 1 },
+    "line_end": { "type": "integer", "minimum": 1 },
+    "evidence": {
+      "type": "array",
+      "items": { "$ref": "evidence.schema.json" }
+    }
+  }
+}

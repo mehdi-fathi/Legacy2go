@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://migra.dev/schemas/evidence.schema.json",
+  "title": "MigraEvidence",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["type", "description"],
+  "properties": {
+    "type": {
+      "type": "string",
+      "enum": [
+        "SOURCE_CODE",
+        "ROUTE",
+        "TEST",
+        "DATABASE",
+        "RUNTIME_TRACE",
+        "CONFIGURATION",
+        "DOCUMENTATION",
+        "GIT_HISTORY"
+      ]
+    },
+    "file": { "type": "string" },
+    "line_start": { "type": "integer", "minimum": 1 },
+    "line_end": { "type": "integer", "minimum": 1 },
+    "symbol": { "type": "string" },
+    "description": { "type": "string", "minLength": 1 },
+    "confidence": {
+      "type": "string",
+      "enum": ["CONFIRMED", "INFERRED", "UNKNOWN", "CONFLICTING"]
+    }
+  }
+}

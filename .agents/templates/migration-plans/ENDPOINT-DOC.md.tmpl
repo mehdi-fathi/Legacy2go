@@ -1,0 +1,108 @@
+# Endpoint doc — {{method}} {{path}}
+
+> **Factor 1 — generate before any Go migration work.**
+> Dense map of the legacy endpoint so AI and humans consume one artifact instead of re-walking the whole Laravel tree.
+
+- **ID:** `{{endpoint_id}}`
+- **Domain:** {{domain}}
+- **Status:** {{doc_status}} (draft | reviewed | approved)
+- **Legacy entry:** {{controller}}@{{action}}
+- **Route:** `{{route_file}}` {{route_lines}}
+
+## Purpose
+
+{{purpose}}
+
+## HTTP contract (legacy)
+
+| Item | Value |
+|------|-------|
+| Method / path | {{method}} {{path}} |
+| Auth | {{auth}} |
+| Middleware | {{middleware}} |
+| Success status | {{success_status}} |
+| Content type | {{content_type}} |
+
+## Call graph (who works with whom)
+
+Order of execution with file + lines + method.
+
+```text
+{{call_graph}}
+```
+
+| Step | Symbol | File | Lines | Role |
+|-----:|--------|------|------:|------|
+| 1 | {{symbol_1}} | {{file_1}} | {{lines_1}} | {{role_1}} |
+| 2 | {{symbol_2}} | {{file_2}} | {{lines_2}} | {{role_2}} |
+
+## Classes and collaborators
+
+| Class / type | Path | Methods used | Notes |
+|--------------|------|--------------|-------|
+| {{class_1}} | {{class_path_1}} | {{methods_1}} | {{notes_1}} |
+
+## Validation
+
+| Rule | Where (file:lines) | Confidence |
+|------|--------------------|------------|
+| {{validation_1}} | {{validation_evidence_1}} | {{validation_confidence_1}} |
+
+## Authorization
+
+| Rule | Where (file:lines) | Confidence |
+|------|--------------------|------------|
+| {{authz_1}} | {{authz_evidence_1}} | {{authz_confidence_1}} |
+
+## Business rules (logic to preserve)
+
+| # | Rule | Evidence | Confidence |
+|---|------|----------|------------|
+| 1 | {{rule_1}} | {{rule_evidence_1}} | {{rule_confidence_1}} |
+
+## Database effects
+
+| Table | Operation | Fields / notes | Evidence |
+|-------|-----------|----------------|----------|
+| {{table_1}} | {{op_1}} | {{fields_1}} | {{db_evidence_1}} |
+
+## Side effects
+
+| Kind | Name / key | When | Evidence |
+|------|------------|------|----------|
+| Event / Job / Cache / External | {{side_1}} | {{when_1}} | {{side_evidence_1}} |
+
+## Response shapes
+
+### Success
+
+```json
+{{success_body_example}}
+```
+
+### Errors
+
+| Condition | Status | Body / shape | Evidence |
+|-----------|-------:|--------------|----------|
+| {{err_1}} | {{err_status_1}} | {{err_body_1}} | {{err_evidence_1}} |
+
+## Existing tests (evidence)
+
+| Test | Path | What it proves |
+|------|------|----------------|
+| {{test_1}} | {{test_path_1}} | {{test_proves_1}} |
+
+## Open questions / CONFLICTING
+
+- {{open_question_1}}
+
+## Related legacy2go artifacts
+
+- This pack: `.migra/migration/{{endpoint_id}}/plan/` (plan, checklist, parity, report)
+- Analysis: `.migra/analysis/{{endpoint_id}}`
+- Spec (after doc): `.migra/specs/endpoints/{{endpoint_id}}`
+
+---
+
+**Gate:** Do not start Go implementation until this doc is **approved**.
+This file must live in `.migra/migration/{{endpoint_id}}/plan/ENDPOINT-DOC.md`.

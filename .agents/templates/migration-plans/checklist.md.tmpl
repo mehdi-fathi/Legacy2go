@@ -1,0 +1,59 @@
+# Migration checklist — {{plan_id}}
+
+Endpoint: **{{method}} {{path}}** (`{{endpoint_id}}`)
+
+Use with [plan.md](./plan.md). Check items only when evidence exists.
+
+## 0. Folders
+
+- [ ] `.migra/migration/` exists
+- [ ] `.migra/migration/{{endpoint_id}}/` exists
+- [ ] `.migra/migration/{{endpoint_id}}/plan/` exists
+
+## 1. Endpoint doc (before code)
+
+- [ ] Doc created at `.migra/migration/{{endpoint_id}}/plan/ENDPOINT-DOC.md`
+- [ ] Route → controller → services → models/DB mapped with file:lines
+- [ ] Validation, auth, business rules listed
+- [ ] Success + error responses documented
+- [ ] Side effects (events, jobs, cache, external) listed
+- [ ] Doc **approved** by reviewer
+
+## 2. Planning files
+
+- [ ] `plan.md` filled
+- [ ] `checklist.md` (this file) in use
+- [ ] `logic-parity.md` seeded from endpoint doc rules
+- [ ] `response-parity.md` seeded from success/error cases
+- [ ] `report.md` baseline % set (usually 0–10% after doc only)
+
+## 3. Logic parity
+
+- [ ] Each business rule has a Go counterpart or explicit waiver
+- [ ] DB writes/transactions match legacy semantics
+- [ ] Events / jobs / cache invalidation matched or documented gap
+- [ ] Auth and validation behavior matched
+- [ ] `logic-parity.md` has no open `FAIL` / `UNKNOWN` without owner
+
+## 4. Response parity
+
+- [ ] Success status + body compared to legacy
+- [ ] Error matrix compared (status + shape)
+- [ ] Edge cases from endpoint doc covered
+- [ ] Field-level HTML report under `.migra/verification/<id>/response-parity/report.html` (via `response-parity` skill)
+- [ ] `results.json` match percent recorded
+- [ ] `response-parity.md` has no open `FAIL` without owner
+
+## 5. Passing tests
+
+- [ ] Tests generated or extended from doc + legacy tests
+- [ ] Unit / handler tests for rules and errors
+- [ ] Parity or integration tests for HTTP comparison (if available)
+- [ ] Full slice test suite green
+- [ ] No critical skips without written justification
+
+## 6. Close-out
+
+- [ ] `report.md` percent updated
+- [ ] Verification artifacts linked under `.migra/verification/`
+- [ ] PR links doc + plan pack + report

@@ -1,0 +1,80 @@
+# Migration roadmap — {{project_name}}
+
+> Manifest for migrating **Laravel / PHP** → **Go / Laravel Go**, one endpoint at a time.
+> Fill placeholders; this file is the source of truth for *why* and *how far* we migrate.
+
+## Goal
+
+Migrate legacy Laravel endpoints to Laravel Go with **logic parity**, **response parity**, and **passing tests**, guided by a **comprehensive endpoint doc** and **planning files** before and during implementation.
+
+## Main factors
+
+| # | Factor | Meaning |
+|---|--------|---------|
+| 1 | Endpoint doc | Full map of how the legacy endpoint works (classes, methods, lines, collaboration) — required **before** coding |
+| 2 | Planning files | Plan, checklist, parity sheets, progress report (% migrated) |
+| 3 | Logic parity | Legacy business rules and side effects preserved in Go |
+| 4 | Response parity | HTTP status / body / errors match legacy for the same inputs |
+| 5 | Passing tests | Generated and related tests pass successfully |
+
+## Scope
+
+### In scope
+
+- {{in_scope}}
+
+### Out of scope
+
+- {{out_of_scope}}
+
+## Principles
+
+1. **Doc first** — no Go implementation until the endpoint doc is written and reviewed.
+2. Never invent legacy behavior; cite evidence (file + lines + symbol).
+3. Migrate one endpoint (or tightly scoped domain) at a time.
+4. Preserve observable behavior; do not refactor for style alone.
+5. Logic parity and response parity are separate gates — both must pass.
+6. Compilation ≠ successful migration; tests and parity reports decide.
+
+## Phases (program)
+
+| Phase | Name | Outcome | Status |
+|------:|------|---------|--------|
+| 0 | Bootstrap | `.migra/` + roadmap/priorities/process | {{phase_0_status}} |
+| 1 | Discovery | Laravel inventory + dependency graph | {{phase_1_status}} |
+| 2 | Doc + plan | Endpoint docs + planning pack for pilot slices | {{phase_2_status}} |
+| 3 | Parity migrate | Logic + response parity + passing tests for pilot | {{phase_3_status}} |
+| 4 | Rollout | Remaining endpoints by PRIORITIES.md | {{phase_4_status}} |
+| 5 | Cutover | Laravel path retired per migrated endpoint | {{phase_5_status}} |
+
+## Per-endpoint pipeline
+
+```text
+0. Create folders        → .migra/migration/<id>/plan/
+1. Endpoint doc          → .migra/migration/<id>/plan/ENDPOINT-DOC.md
+2. Planning files        → .migra/migration/<id>/plan/{plan,checklist,*-parity,report}.md
+3. Implement for logic parity
+4. Verify response parity
+5. Generate / run tests until green
+6. Update report (% migrated) and open PR
+```
+
+## Current focus
+
+{{current_focus}}
+
+## Links
+
+- Priorities: [PRIORITIES.md](./PRIORITIES.md)
+- Process: [PROCESS.md](./PROCESS.md)
+- Config: [config.yaml](./config.yaml)
+- Endpoint packs: [migration/](./migration/)
+
+## Definition of done (program)
+
+- [ ] Each migrated endpoint has a reviewed `ENDPOINT-DOC.md` under `.migra/migration/<id>/plan/`
+- [ ] Each slice folder has plan, checklist, logic-parity, response-parity, and report
+- [ ] Logic parity and response parity gates pass
+- [ ] Tests for the slice pass
+- [ ] Progress reports show accurate % migrated
+- [ ] Team can remove legacy2go tooling without breaking production Go

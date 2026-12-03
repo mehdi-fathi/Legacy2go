@@ -1,0 +1,54 @@
+# Response parity — {{plan_id}}
+
+Endpoint: **{{method}} {{path}}** (`{{endpoint_id}}`)  
+Source of truth: [ENDPOINT-DOC.md](./ENDPOINT-DOC.md)
+
+> **Golden test report.** Legacy HTTP responses are the golden values. The field-by-field HTML report is `.migra/verification/{{endpoint_id}}/response-parity/report.html`.
+>
+> **Factor 4.** For the same inputs, Laravel Go must match Laravel HTTP status, relevant headers, and body.
+
+**Status legend:** `PASS` | `FAIL` | `PARTIAL` | `WAIVED` | `TODO`
+
+## Summary
+
+| Metric | Value |
+|--------|------:|
+| Scenarios total | {{response_total}} |
+| PASS | {{response_pass}} |
+| FAIL | {{response_fail}} |
+| PARTIAL / TODO | {{response_open}} |
+| Response parity % | {{response_percent}}% |
+
+## Success scenarios
+
+| ID | Input / fixture | Legacy status | Go status | Body match | Status | Notes |
+|----|-----------------|--------------:|----------:|------------|--------|-------|
+| R1 | {{input_1}} | {{legacy_status_1}} | {{go_status_1}} | {{body_match_1}} | {{status_1}} | |
+
+### Body diff notes (if any)
+
+```text
+{{body_diff_1}}
+```
+
+## Error scenarios
+
+| ID | Condition | Legacy status | Go status | Body / error shape match | Status | Notes |
+|----|-----------|--------------:|----------:|--------------------------|--------|-------|
+| E1 | {{err_cond_1}} | {{err_legacy_1}} | {{err_go_1}} | {{err_shape_1}} | {{err_status_1}} | |
+
+## Headers / encoding (if contract-relevant)
+
+| Header / aspect | Legacy | Go | Status |
+|-----------------|--------|-----|--------|
+| {{header_1}} | {{header_legacy_1}} | {{header_go_1}} | {{header_status_1}} |
+
+## Waivers
+
+| ID | Why waived | Approver | Date |
+|----|------------|----------|------|
+| {{waiver_id}} | {{waiver_why}} | {{waiver_who}} | {{waiver_when}} |
+
+## Open gaps
+
+- {{response_gap_1}}

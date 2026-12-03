@@ -1,0 +1,111 @@
+# Legacy Laravel project overview
+
+> **Phase 1 — project-level context** (shared across endpoint migrations).
+> Create or refresh once per legacy root; reuse on later endpoint runs unless versions/deps/routes changed.
+
+- **Legacy root:** `{{legacy_root}}`
+- **Documented at:** {{documented_at}}
+- **Status:** {{doc_status}} (draft | current)
+- **Sources:** `composer.json`, `composer.lock`, `.env.example`, `README*`, `phpunit.xml*`, `docker-compose*`, route files, config
+
+## Runtime and framework
+
+| Item | Value | Evidence | Confidence |
+|------|-------|----------|------------|
+| PHP version constraint | {{php_version}} | {{php_evidence}} | {{php_confidence}} |
+| Laravel version | {{laravel_version}} | {{laravel_evidence}} | {{laravel_confidence}} |
+| App name / namespace | {{app_name}} | {{app_evidence}} | {{app_confidence}} |
+| Environment defaults | {{env_defaults}} | {{env_evidence}} | {{env_confidence}} |
+
+## Database and persistence
+
+| Item | Value | Evidence | Confidence |
+|------|-------|----------|------------|
+| Default DB driver | {{db_driver}} | {{db_driver_evidence}} | {{db_driver_confidence}} |
+| DB version / image (if known) | {{db_version}} | {{db_version_evidence}} | {{db_version_confidence}} |
+| Connection / database name | {{db_name}} | {{db_name_evidence}} | {{db_name_confidence}} |
+| Migrations path | {{migrations_path}} | {{migrations_evidence}} | {{migrations_confidence}} |
+| Other stores (Redis, cache, queue) | {{other_stores}} | {{other_stores_evidence}} | {{other_stores_confidence}} |
+
+## Composer packages
+
+### Production (`require`)
+
+| Package | Constraint / locked | Notes |
+|---------|---------------------|-------|
+| {{prod_package_1}} | {{prod_version_1}} | {{prod_notes_1}} |
+
+### Development (`require-dev`)
+
+| Package | Constraint / locked | Notes |
+|---------|---------------------|-------|
+| {{dev_package_1}} | {{dev_version_1}} | {{dev_notes_1}} |
+
+## Routes inventory
+
+Summarize route files and list routes (method + URI + action/name). Prefer `php artisan route:list` when the app can boot; otherwise parse `routes/*.php`.
+
+| Method | URI | Name | Action | Middleware | File |
+|--------|-----|------|--------|------------|------|
+| {{route_method_1}} | {{route_uri_1}} | {{route_name_1}} | {{route_action_1}} | {{route_middleware_1}} | {{route_file_1}} |
+
+Route files discovered: {{route_files}}
+
+## How to run locally
+
+Document the shortest path that works for this repo (Docker, Sail, native PHP, Make, etc.). Cite README / compose / Makefile.
+
+1. Prerequisites: {{run_prereqs}}
+2. Install dependencies: {{run_install}}
+3. Configure env: {{run_env}}
+4. Start services (DB, Redis, etc.): {{run_services}}
+5. Migrate / seed: {{run_migrate}}
+6. Start the app / web server: {{run_serve}}
+7. Default base URL: {{base_url}}
+
+## How to make an HTTP request
+
+| Item | Value |
+|------|-------|
+| Base URL | {{base_url}} |
+| Auth scheme | {{auth_scheme}} |
+| Typical headers | {{typical_headers}} |
+| Example success request | {{example_request}} |
+| Notes (CSRF, Sanctum, Passport, etc.) | {{request_notes}} |
+
+```bash
+{{example_curl}}
+```
+
+## How to run tests
+
+| Item | Value | Evidence |
+|------|-------|----------|
+| Test runner | {{test_runner}} | {{test_runner_evidence}} |
+| Config | {{test_config}} | {{test_config_evidence}} |
+| Default command | {{test_command}} | {{test_command_evidence}} |
+| Filter / suite tips | {{test_filter_tips}} | {{test_filter_evidence}} |
+
+```bash
+{{example_test_command}}
+```
+
+## Other operational facts
+
+| Topic | Detail | Evidence | Confidence |
+|-------|--------|----------|------------|
+| Queue / workers | {{queues}} | {{queues_evidence}} | {{queues_confidence}} |
+| Scheduler / cron | {{scheduler}} | {{scheduler_evidence}} | {{scheduler_confidence}} |
+| Storage / filesystems | {{storage}} | {{storage_evidence}} | {{storage_confidence}} |
+| External services / APIs | {{external_services}} | {{external_evidence}} | {{external_confidence}} |
+| Auth stack | {{auth_stack}} | {{auth_stack_evidence}} | {{auth_stack_confidence}} |
+| Frontend / assets | {{frontend}} | {{frontend_evidence}} | {{frontend_confidence}} |
+| Docker / Sail / CI | {{ops_tooling}} | {{ops_evidence}} | {{ops_confidence}} |
+
+## Open questions
+
+- {{open_question_1}}
+
+## Evidence notes
+
+Mark unknowns as `UNKNOWN`. Do not invent versions, packages, or run commands. Prefer `SOURCE_CODE`, `CONFIGURATION`, `DOCUMENTATION`, `RUNTIME_TRACE`, `DATABASE`, `TEST`.

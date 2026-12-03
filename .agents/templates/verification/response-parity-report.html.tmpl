@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Response parity — {{endpoint_id}}</title>
+  <!-- Visual contract for the golden test report (keep the parity report CSS in sync). -->
+  <style>
+    :root {
+      --bg: #0c1116;
+      --panel: #151c24;
+      --panel-2: #1c2530;
+      --text: #e8eef4;
+      --muted: #8b9aab;
+      --match: #1f8f55;
+      --mismatch: #c23d3d;
+      --missing: #c48a1a;
+      --ignored: #5a6a7a;
+      --border: #2a3542;
+      --accent: #4d9fff;
+      --row-match: rgba(31, 143, 85, 0.10);
+      --row-mismatch: rgba(194, 61, 61, 0.16);
+      --row-missing: rgba(196, 138, 26, 0.14);
+      --row-ignored: rgba(90, 106, 122, 0.12);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "IBM Plex Sans", "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+    header, main, footer { max-width: 1180px; margin: 0 auto; padding: 1.25rem 1.5rem; }
+    header { border-bottom: 1px solid var(--border); }
+    h1 { font-size: 1.55rem; margin: 0 0 0.25rem; font-weight: 650; letter-spacing: -0.02em; }
+    h2 { font-size: 1.05rem; margin: 0 0 0.75rem; font-weight: 650; }
+    .meta { color: var(--muted); font-size: 0.9rem; display: grid; gap: 0.15rem; }
+    .meta code { color: var(--text); font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 0.85rem; }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    .hero {
+      display: grid;
+      grid-template-columns: minmax(220px, 280px) 1fr;
+      gap: 1rem;
+      margin: 1.25rem 0 1rem;
+      align-items: stretch;
+    }
+    @media (max-width: 720px) { .hero { grid-template-columns: 1fr; } }
+    .hero-score {
+      background: linear-gradient(160deg, var(--panel-2), var(--panel));
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.1rem 1.15rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 0.45rem;
+    }
+    .hero-score .big {
+      font-size: 2.6rem;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 1;
+      font-variant-numeric: tabular-nums;
+    }
+    .hero-score .big.ok { color: #8dffc0; }
+    .hero-score .big.warn { color: #ffd089; }
+    .hero-score .big.bad { color: #ffb4b4; }
+    .hero-score .sub { color: var(--muted); font-size: 0.85rem; }
+    .bar {
+      height: 10px;
+      background: #0a0f14;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .bar > i {
+      display: block;
+      height: 100%;
+      background: linear-gradient(90deg, #1f8f55, #3dce7a);
+      border-radius: 999px;
+    }
+    .bar.warn > i { background: linear-gradient(90deg, #b37a1b, #e0a93a); }
+    .bar.bad > i { background: linear-gradient(90deg, #b33a3a, #e06060); }
+
+    .summary {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+      gap: 0.65rem;
+    }
+    .stat {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.75rem 0.9rem;
+    }
+    .stat .label { color: var(--muted); font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.04em; }
+    .stat .value { font-size: 1.25rem; font-weight: 650; margin-top: 0.15rem; font-variant-numeric: tabular-nums; }
+
+    .chips { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0.75rem 0 0; }
+    .chip {
+      display: inline-flex; align-items: center; gap: 0.35rem;
+      padding: 0.2rem 0.55rem; border-radius: 999px;
+      border: 1px solid var(--border); background: var(--panel);
+      font-size: 0.78rem; font-variant-numeric: tabular-nums;
+    }
+    .chip b { font-weight: 650; }
+    .chip.match { color: #8dffc0; border-color: color-mix(in srgb, var(--match) 50%, var(--border)); }
+    .chip.mismatch { color: #ffb4b4; border-color: color-mix(in srgb, var(--mismatch) 50%, var(--border)); }
+    .chip.missing { color: #ffd089; border-color: color-mix(in srgb, var(--missing) 50%, var(--border)); }
+    .chip.ignored { color: #c5d0db; }
+
+    .toolbar {
+      display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center;
+      justify-content: space-between; margin: 1rem 0 0.5rem;
+    }
+    .toolbar label {
+      display: inline-flex; align-items: center; gap: 0.4rem;
+      color: var(--muted); font-size: 0.88rem; cursor: pointer; user-select: none;
+    }
+    .legend { display: flex; flex-wrap: wrap; gap: 0.6rem; color: var(--muted); font-size: 0.78rem; }
+    .legend span::before {
+      content: ""; display: inline-block; width: 0.55rem; height: 0.55rem;
+      border-radius: 2px; margin-right: 0.3rem; vertical-align: middle;
+    }
+    .legend .l-match::before { background: var(--match); }
+    .legend .l-mismatch::before { background: var(--mismatch); }
+    .legend .l-missing::before { background: var(--missing); }
+    .legend .l-ignored::before { background: var(--ignored); }
+    .legend .l-changed::before { background: rgba(194, 61, 61, 0.85); }
+    .legend .l-only::before { background: rgba(196, 138, 26, 0.9); }
+
+    .index {
+      width: 100%; border-collapse: collapse; font-size: 0.86rem;
+      background: var(--panel); border: 1px solid var(--border); border-radius: 10px; overflow: hidden;
+      margin-bottom: 1.25rem;
+    }
+    .index th, .index td {
+      padding: 0.55rem 0.65rem; border-bottom: 1px solid var(--border);
+      text-align: left; vertical-align: middle;
+    }
+    .index th { color: var(--muted); font-weight: 600; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.03em; background: var(--panel-2); }
+    .index tr:last-child td { border-bottom: 0; }
+    .index .num { color: var(--muted); font-variant-numeric: tabular-nums; width: 2.5rem; }
+    .index .pct { font-weight: 650; font-variant-numeric: tabular-nums; font-family: "IBM Plex Mono", ui-monospace, monospace; }
+    .index .sync { color: var(--muted); font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 0.8rem; }
+    .mini-bar { width: 72px; height: 6px; display: inline-block; vertical-align: middle; margin-right: 0.4rem; }
+
+    .scenario {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      margin: 0.9rem 0;
+      overflow: hidden;
+    }
+    .scenario.verdict-FAIL, .scenario.verdict-ERROR { border-color: color-mix(in srgb, var(--mismatch) 55%, var(--border)); }
+    .scenario.verdict-PARTIAL { border-color: color-mix(in srgb, var(--missing) 55%, var(--border)); }
+    .scenario > summary {
+      cursor: pointer; list-style: none; padding: 0.95rem 1rem;
+      display: grid; grid-template-columns: auto 1fr auto; gap: 0.75rem 1rem; align-items: center;
+    }
+    .scenario > summary::-webkit-details-marker { display: none; }
+    .sc-left { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
+    .sc-num {
+      color: var(--muted); font-family: "IBM Plex Mono", ui-monospace, monospace;
+      font-size: 0.8rem; min-width: 2rem;
+    }
+    .sc-title { font-weight: 650; }
+    .sc-mid { min-width: 160px; }
+    .sc-right { color: var(--muted); font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 0.82rem; text-align: right; }
+    .badge {
+      display: inline-block; padding: 0.15rem 0.55rem; border-radius: 999px;
+      font-size: 0.72rem; font-weight: 700; letter-spacing: 0.03em;
+    }
+    .badge.PASS { background: color-mix(in srgb, var(--match) 35%, transparent); color: #8dffc0; }
+    .badge.FAIL, .badge.ERROR { background: color-mix(in srgb, var(--mismatch) 35%, transparent); color: #ffb4b4; }
+    .badge.PARTIAL { background: color-mix(in srgb, var(--missing) 35%, transparent); color: #ffd089; }
+    .badge.WAIVED { background: color-mix(in srgb, var(--ignored) 45%, transparent); color: #c5d0db; }
+
+    .body { padding: 0 1rem 1rem; }
+    .note { color: var(--muted); font-size: 0.85rem; margin: 0 0 0.65rem; }
+    .sc-stats { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0 0 0.75rem; }
+
+    .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 8px; }
+    table.fields { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+    table.fields th, table.fields td {
+      border-top: 1px solid var(--border);
+      padding: 0.4rem 0.5rem; vertical-align: top; text-align: left;
+    }
+    table.fields thead th {
+      position: sticky; top: 0; z-index: 1;
+      background: var(--panel-2); color: var(--muted); font-weight: 600;
+      border-top: 0; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.03em;
+    }
+    td.num { color: var(--muted); font-variant-numeric: tabular-nums; width: 2.2rem; }
+    td.path, td.val { font-family: "IBM Plex Mono", ui-monospace, monospace; word-break: break-word; }
+    td.status { font-weight: 650; white-space: nowrap; }
+    tr.match { background: var(--row-match); }
+    tr.match td.status { color: #8dffc0; }
+    tr.mismatch, tr.type_mismatch { background: var(--row-mismatch); }
+    tr.mismatch td.status, tr.type_mismatch td.status { color: #ffb4b4; }
+    tr.missing_in_go, tr.missing_in_legacy { background: var(--row-missing); }
+    tr.missing_in_go td.status, tr.missing_in_legacy td.status { color: #ffd089; }
+    tr.ignored { background: var(--row-ignored); color: var(--muted); }
+    tr.ignored td.status { color: var(--muted); }
+
+    body.diffs-only tr.match { display: none; }
+    .all-synced {
+      display: none; margin: 0.25rem 0 0.5rem; padding: 0.65rem 0.8rem;
+      border: 1px dashed color-mix(in srgb, var(--match) 45%, var(--border));
+      border-radius: 8px; color: #8dffc0; font-size: 0.85rem;
+    }
+    body.diffs-only .scenario[data-diff-count="0"] .all-synced { display: block; }
+    body.diffs-only .scenario[data-diff-count="0"] .table-wrap { display: none; }
+
+    footer { color: var(--muted); font-size: 0.8rem; border-top: 1px solid var(--border); }
+
+    .responses {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.75rem;
+      margin: 0 0 0.9rem;
+    }
+    @media (max-width: 800px) { .responses { grid-template-columns: 1fr; } }
+    .resp-box {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #0a0f14;
+      min-width: 0;
+      overflow: hidden;
+    }
+    .resp-box h3 {
+      margin: 0;
+      padding: 0.45rem 0.7rem;
+      font-size: 0.72rem;
+      font-weight: 650;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      border-bottom: 1px solid var(--border);
+      background: var(--panel-2);
+    }
+    .resp-box pre {
+      margin: 0;
+      padding: 0.7rem 0.75rem;
+      overflow: auto;
+      max-height: 440px;
+      font-family: "IBM Plex Mono", ui-monospace, monospace;
+      font-size: 0.78rem;
+      line-height: 1.55;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .resp-box mark.diff,
+    .resp-box mark.only {
+      color: inherit;
+      border-radius: 2px;
+      padding: 0 0.12em;
+    }
+    .resp-box mark.diff { background: rgba(194, 61, 61, 0.48); }
+    .resp-box mark.only { background: rgba(196, 138, 26, 0.48); }
+    .resp-hint { margin-top: -0.35rem; }
+  </style>
+</head>
+<body class="{{body_class}}">
+  <header>
+    <h1>Response parity — {{endpoint_id}}</h1>
+    <div class="meta">
+      <div><code>{{method}} {{path}}</code></div>
+      <div>Generated: {{generated_at}}</div>
+      <div>Legacy: <code>{{legacy_base_url}}</code></div>
+      <div>Go: <code>{{go_base_url}}</code></div>
+    </div>
+
+    <div class="hero">
+      <div class="hero-score">
+        <div class="label" style="color:var(--muted);font-size:0.72rem;text-transform:uppercase;letter-spacing:0.04em">Overall field match</div>
+        <div class="big {{score_tone}}">{{match_percent}}%</div>
+        <div class="bar {{score_tone}}"><i style="width:{{match_percent}}%"></i></div>
+        <div class="sub">{{fields_matched}} / {{fields_compared}} fields synced <span style="opacity:.7">(ignored {{fields_ignored}})</span></div>
+      </div>
+      <div class="summary">
+        <div class="stat"><div class="label">Result</div><div class="value">{{result}}</div></div>
+        <div class="stat"><div class="label">Scenarios PASS</div><div class="value">{{scenarios_pass}} / {{scenarios_total}}</div></div>
+        <div class="stat"><div class="label">FAIL / PARTIAL / ERROR</div><div class="value">{{scenarios_fail}} / {{scenarios_partial}} / {{scenarios_error}}</div></div>
+        <div class="stat"><div class="label">HTTP status match</div><div class="value">{{status_match_rate}}%</div></div>
+        <div class="stat"><div class="label">Fields total</div><div class="value">{{fields_total}}</div></div>
+        <div class="stat"><div class="label">Out of sync</div><div class="value">{{fields_out_of_sync}}</div></div>
+      </div>
+    </div>
+
+    <div class="chips">
+      <span class="chip match"><b>{{fields_matched}}</b> matched</span>
+      <span class="chip mismatch"><b>{{fields_mismatched}}</b> mismatched</span>
+      <span class="chip missing"><b>{{fields_missing_in_go}}</b> missing in Go</span>
+      <span class="chip missing"><b>{{fields_missing_in_legacy}}</b> missing in legacy</span>
+      <span class="chip ignored"><b>{{fields_ignored}}</b> ignored</span>
+    </div>
+  </header>
+
+  <main>
+    <div class="toolbar">
+      <label><input type="checkbox" id="diffsOnly" {{diffs_only_checked}} /> Show diffs only</label>
+      <div class="legend">
+        <span class="l-match">match</span>
+        <span class="l-mismatch">mismatch / type</span>
+        <span class="l-missing">missing</span>
+        <span class="l-ignored">ignored</span>
+        <span class="l-changed">changed text</span>
+        <span class="l-only">only on one side</span>
+      </div>
+    </div>
+
+    <h2>Scenario index</h2>
+    <table class="index">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Scenario</th>
+          <th>Verdict</th>
+          <th>HTTP</th>
+          <th>Match %</th>
+          <th>Fields synced</th>
+        </tr>
+      </thead>
+      <tbody>
+        <!-- Repeat per scenario -->
+        <tr>
+          <td class="num">{{scenario_num}}</td>
+          <td><a href="#scenario-{{scenario_num}}">{{scenario_id}}</a></td>
+          <td><span class="badge {{scenario_verdict}}">{{scenario_verdict}}</span></td>
+          <td><code>{{legacy_status}} → {{go_status}}</code></td>
+          <td class="pct">
+            <span class="bar mini-bar {{scenario_score_tone}}"><i style="width:{{scenario_match_percent}}%"></i></span>{{scenario_match_percent}}%
+          </td>
+          <td class="sync">{{scenario_fields_matched}} / {{scenario_fields_compared}}</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h2>Field details</h2>
+    <!-- Repeat per scenario -->
+    <details class="scenario verdict-{{scenario_verdict}}" id="scenario-{{scenario_num}}" data-diff-count="{{scenario_diff_count}}" open>
+      <summary>
+        <div class="sc-left">
+          <span class="sc-num">#{{scenario_num}}</span>
+          <span class="badge {{scenario_verdict}}">{{scenario_verdict}}</span>
+          <span class="sc-title">{{scenario_id}}</span>
+        </div>
+        <div class="sc-mid">
+          <div class="bar {{scenario_score_tone}}"><i style="width:{{scenario_match_percent}}%"></i></div>
+          <div class="note" style="margin:0.25rem 0 0">{{scenario_match_percent}}% · {{scenario_fields_matched}} / {{scenario_fields_compared}} fields synced</div>
+        </div>
+        <div class="sc-right">
+          HTTP legacy {{legacy_status}} · go {{go_status}}
+        </div>
+      </summary>
+      <div class="body">
+        <p class="note">{{scenario_notes}}</p>
+        <div class="sc-stats">
+          <span class="chip match"><b>{{scenario_fields_matched}}</b> matched</span>
+          <span class="chip mismatch"><b>{{scenario_fields_mismatched}}</b> mismatched</span>
+          <span class="chip missing"><b>{{scenario_fields_missing_in_go}}</b> missing in Go</span>
+          <span class="chip missing"><b>{{scenario_fields_missing_in_legacy}}</b> missing in legacy</span>
+          <span class="chip ignored"><b>{{scenario_fields_ignored}}</b> ignored</span>
+        </div>
+        <div class="all-synced">All compared fields are in sync for this scenario.</div>
+        <div class="responses" data-response-pair="{{scenario_num}}">
+          <div class="resp-box">
+            <h3>Legacy response</h3>
+            <pre class="resp-body resp-legacy">{{legacy_response}}</pre>
+          </div>
+          <div class="resp-box">
+            <h3>Go response</h3>
+            <pre class="resp-body resp-go">{{go_response}}</pre>
+          </div>
+        </div>
+        <p class="note resp-hint">Highlighted spans differ. Red is a changed value; amber is present on only one side. Object key order is ignored.</p>
+        <div class="table-wrap">
+          <table class="fields">
+            <thead>
+              <tr><th>#</th><th>Path</th><th>Legacy</th><th>Go</th><th>Status</th></tr>
+            </thead>
+            <tbody>
+              <tr class="{{field_status}}">
+                <td class="num">{{field_num}}</td>
+                <td class="path">{{field_path}}</td>
+                <td class="val">{{field_legacy}}</td>
+                <td class="val">{{field_go}}</td>
+                <td class="status">{{field_status}}</td>
+              </tr>
+              <!-- …more field rows… -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </details>
+  </main>
+
+  <footer>
+    Structured results: {{results_json_path}} · HTML template contract for legacy2go response-parity skill
+  </footer>
+  <script>
+    (function () {
+      var box = document.getElementById('diffsOnly');
+      if (!box) return;
+      function apply() {
+        document.body.classList.toggle('diffs-only', box.checked);
+      }
+      box.addEventListener('change', apply);
+      apply();
+    })();
+
+    (function () {
+      function esc(s) {
+        return String(s)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;');
+      }
+      function sortKeys(v) {
+        if (Array.isArray(v)) return v.map(sortKeys);
+        if (v && typeof v === 'object') {
+          var o = {};
+          Object.keys(v).sort().forEach(function (k) { o[k] = sortKeys(v[k]); });
+          return o;
+        }
+        return v;
+      }
+      function normalize(text) {
+        var t = String(text || '');
+        var trimmed = t.trim();
+        if (!trimmed) return t.length ? t : '(empty response)';
+        try {
+          return JSON.stringify(sortKeys(JSON.parse(trimmed)), null, 2);
+        } catch (e) {
+          return t;
+        }
+      }
+      function lcsOps(a, b, limit) {
+        var n = a.length, m = b.length;
+        if (n * m > limit) {
+          var ops = [];
+          var k;
+          for (k = 0; k < n; k++) ops.push(['del', a[k]]);
+          for (k = 0; k < m; k++) ops.push(['ins', b[k]]);
+          return ops;
+        }
+        var dp = new Array(n + 1);
+        var i, j;
+        for (i = 0; i <= n; i++) dp[i] = new Uint32Array(m + 1);
+        for (i = n - 1; i >= 0; i--) {
+          for (j = m - 1; j >= 0; j--) {
+            dp[i][j] = a[i] === b[j]
+              ? dp[i + 1][j + 1] + 1
+              : Math.max(dp[i + 1][j], dp[i][j + 1]);
+          }
+        }
+        var ops2 = [];
+        i = 0; j = 0;
+        while (i < n && j < m) {
+          if (a[i] === b[j]) { ops2.push(['eq', a[i]]); i++; j++; }
+          else if (dp[i + 1][j] >= dp[i][j + 1]) { ops2.push(['del', a[i]]); i++; }
+          else { ops2.push(['ins', b[j]]); j++; }
+        }
+        while (i < n) { ops2.push(['del', a[i]]); i++; }
+        while (j < m) { ops2.push(['ins', b[j]]); j++; }
+        return ops2;
+      }
+      function tokens(s) {
+        return s.match(/"(?:\\.|[^"\\])*"|-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?|true|false|null|[{}\[\]:,]|[^\s"{}[\],:]+|\s+/g) || [s];
+      }
+      function renderSide(parts, cls) {
+        var html = '';
+        for (var i = 0; i < parts.length; i++) {
+          var t = esc(parts[i][1]);
+          html += parts[i][0] ? '<mark class="' + cls + '">' + t + '</mark>' : t;
+        }
+        return html;
+      }
+      function tokenPair(left, right) {
+        var lt = tokens(left), rt = tokens(right);
+        var ops = lcsOps(lt, rt, 120000);
+        var lp = [], rp = [];
+        for (var i = 0; i < ops.length; i++) {
+          if (ops[i][0] === 'eq') { lp.push([0, ops[i][1]]); rp.push([0, ops[i][1]]); }
+          else if (ops[i][0] === 'del') lp.push([1, ops[i][1]]);
+          else rp.push([1, ops[i][1]]);
+        }
+        return [renderSide(lp, 'diff'), renderSide(rp, 'diff')];
+      }
+      function highlight(leftText, rightText) {
+        var left = normalize(leftText).split('\n');
+        var right = normalize(rightText).split('\n');
+        var ops = lcsOps(left, right, 250000);
+        var chunks = [];
+        var bufD = [], bufI = [];
+        function flush() {
+          if (!bufD.length && !bufI.length) return;
+          if (bufD.length === 1 && bufI.length === 1) {
+            var pair = tokenPair(bufD[0], bufI[0]);
+            chunks.push([pair[0], pair[1]]);
+          } else {
+            chunks.push([
+              bufD.map(function (line) { return '<mark class="only">' + esc(line) + '</mark>'; }).join('\n'),
+              bufI.map(function (line) { return '<mark class="only">' + esc(line) + '</mark>'; }).join('\n')
+            ]);
+          }
+          bufD = []; bufI = [];
+        }
+        for (var i = 0; i < ops.length; i++) {
+          if (ops[i][0] === 'eq') {
+            flush();
+            chunks.push([esc(ops[i][1]), esc(ops[i][1])]);
+          } else if (ops[i][0] === 'del') bufD.push(ops[i][1]);
+          else bufI.push(ops[i][1]);
+        }
+        flush();
+        var lh = [], rh = [];
+        for (var c = 0; c < chunks.length; c++) {
+          if (chunks[c][0] !== '') lh.push(chunks[c][0]);
+          if (chunks[c][1] !== '') rh.push(chunks[c][1]);
+        }
+        return [lh.join('\n'), rh.join('\n')];
+      }
+      var pairs = document.querySelectorAll('[data-response-pair]');
+      for (var p = 0; p < pairs.length; p++) {
+        var legacy = pairs[p].querySelector('.resp-legacy');
+        var go = pairs[p].querySelector('.resp-go');
+        if (!legacy || !go) continue;
+        var painted = highlight(legacy.textContent, go.textContent);
+        legacy.innerHTML = painted[0];
+        go.innerHTML = painted[1];
+      }
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,54 @@
+# Logic parity — {{plan_id}}
+
+Endpoint: **{{method}} {{path}}** (`{{endpoint_id}}`)  
+Source of truth: [ENDPOINT-DOC.md](./ENDPOINT-DOC.md)
+
+> **Logic report.** This file is the logic report for the endpoint.
+>
+> **Factor 3.** Legacy logic must behave the same in Laravel Go. This is usually the hardest part.
+
+**Status legend:** `PASS` | `FAIL` | `PARTIAL` | `WAIVED` | `TODO`
+
+## Summary
+
+| Metric | Value |
+|--------|------:|
+| Rules total | {{logic_total}} |
+| PASS | {{logic_pass}} |
+| FAIL | {{logic_fail}} |
+| PARTIAL / TODO | {{logic_open}} |
+| Logic parity % | {{logic_percent}}% |
+
+## Business rules
+
+| ID | Legacy rule | Legacy evidence | Go location | Status | Notes |
+|----|-------------|-----------------|-------------|--------|-------|
+| L1 | {{rule_1}} | {{evidence_1}} | {{go_1}} | {{status_1}} | {{notes_1}} |
+
+## Validation & authorization
+
+| ID | Behavior | Legacy evidence | Go location | Status | Notes |
+|----|----------|-----------------|-------------|--------|-------|
+| A1 | {{auth_rule_1}} | {{auth_evidence_1}} | {{auth_go_1}} | {{auth_status_1}} | |
+
+## Database & transactions
+
+| ID | Effect | Legacy evidence | Go location | Status | Notes |
+|----|--------|-----------------|-------------|--------|-------|
+| D1 | {{db_1}} | {{db_evidence_1}} | {{db_go_1}} | {{db_status_1}} | |
+
+## Side effects (events, jobs, cache, external)
+
+| ID | Effect | Legacy evidence | Go location | Status | Notes |
+|----|--------|-----------------|-------------|--------|-------|
+| S1 | {{side_1}} | {{side_evidence_1}} | {{side_go_1}} | {{side_status_1}} | |
+
+## Waivers
+
+| ID | Why waived | Approver | Date |
+|----|------------|----------|------|
+| {{waiver_id}} | {{waiver_why}} | {{waiver_who}} | {{waiver_when}} |
+
+## Open gaps
+
+- {{logic_gap_1}}
