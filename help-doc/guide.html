@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Introducing legacy2go — migrate a Laravel app one endpoint at a time</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: #f6f4ef;
+      --ink: #1c1915;
+      --muted: #5c564c;
+      --card: #fffdf8;
+      --line: #e4ddd2;
+      --accent: #0f6e56;
+      --accent-soft: #e5f4ef;
+      --warn: #8a4b08;
+      --warn-soft: #fff4e5;
+      --code: #f0ebe3;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #161411;
+        --ink: #f3efe7;
+        --muted: #b7b0a4;
+        --card: #211e1a;
+        --line: #3a342c;
+        --accent: #7dceb6;
+        --accent-soft: #1a3330;
+        --warn: #f0c48a;
+        --warn-soft: #3a2a16;
+        --code: #2a261f;
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font: 17px/1.55 Georgia, "Iowan Old Style", Palatino, serif;
+      background: var(--bg);
+      color: var(--ink);
+    }
+    header, main { max-width: 760px; margin: 0 auto; padding: 2.5rem 1.25rem; }
+    header { padding-bottom: 0; }
+    h1 { font-size: 2.1rem; line-height: 1.15; margin: 0 0 0.6rem; letter-spacing: -0.02em; }
+    h2 { font-size: 1.35rem; margin: 2.4rem 0 0.6rem; }
+    h3 { font-size: 1.08rem; margin: 1.5rem 0 0.4rem; }
+    p { margin: 0.6rem 0; }
+    a { color: var(--accent); }
+    .lead { font-size: 1.12rem; color: var(--muted); }
+    img.hero {
+      display: block;
+      width: 100%;
+      height: auto;
+      margin: 1.25rem 0 0;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+    }
+    ol.steps { list-style: none; margin: 1rem 0 0; padding: 0; counter-reset: step; }
+    ol.steps > li {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 1rem 1rem 1rem 4.2rem;
+      margin: 0 0 0.75rem;
+      position: relative;
+    }
+    ol.steps > li::before {
+      content: counter(step);
+      counter-increment: step;
+      position: absolute;
+      left: 1rem;
+      top: 1rem;
+      width: 2rem;
+      height: 2rem;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font: 600 0.95rem/2rem ui-sans-serif, system-ui, sans-serif;
+      text-align: center;
+    }
+    .kicker {
+      display: block;
+      font: 600 0.78rem/1.2 ui-sans-serif, system-ui, sans-serif;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 0.25rem;
+    }
+    .cards { display: grid; gap: 0.75rem; margin: 0.8rem 0; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 0.9rem 1rem;
+    }
+    .card strong { display: block; margin-bottom: 0.2rem; }
+    code, pre {
+      font: 0.88rem/1.45 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+    code { background: var(--code); padding: 0.1em 0.35em; border-radius: 4px; }
+    pre {
+      background: var(--code);
+      padding: 0.85rem 1rem;
+      border-radius: 8px;
+      overflow: auto;
+      margin: 0.7rem 0 0;
+    }
+    table { width: 100%; border-collapse: collapse; margin: 0.8rem 0; font-size: 0.95rem; }
+    th, td { text-align: left; padding: 0.45rem 0.5rem; border-bottom: 1px solid var(--line); vertical-align: top; }
+    th { font: 600 0.78rem/1.2 ui-sans-serif, system-ui, sans-serif; letter-spacing: 0.03em; text-transform: uppercase; color: var(--muted); }
+    .note {
+      background: var(--warn-soft);
+      color: var(--warn);
+      border-radius: 8px;
+      padding: 0.75rem 0.9rem;
+      margin: 0.8rem 0 0;
+    }
+    ul, ol.plain { margin: 0.4rem 0; padding-left: 1.2rem; }
+    ol.plain li, ul li { margin: 0.2rem 0; }
+    footer { color: var(--muted); font-size: 0.92rem; margin-top: 2rem; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Introducing legacy2go</h1>
+    <p class="lead">Migrate a Laravel app to Laravel Go with AI, one endpoint at a time. The command analyzes the PHP app and writes a structured draft. An agent implements each endpoint. Verification checks that the new app still behaves like the original.</p>
+    <img class="hero" src="https://miro.medium.com/v2/resize:fit:1400/format:webp/1*vQ7u_I6tLa2cI1wm0OnVVQ.png" alt="legacy2go: analyze a Laravel app, draft Laravel Go, then migrate one endpoint at a time with AI and verification.">
+  </header>
+  <main>
+    <p>Migrating a legacy application is usually an expensive engineering project. Years of business logic, integrations, and accumulated decisions rarely belong in a rewrite from a blank page. AI changes the shape of that work. It still needs a process.</p>
+    <p>legacy2go supports that process for Laravel PHP applications moving to <a href="https://laravel.com/go">Laravel Go</a>. A successful build is not a successful migration. This page is the same walkthrough as the <a href="https://mehdifathi-developer.medium.com/introducing-legacy2go-migrate-a-laravel-app-to-laravel-go-with-ai-one-endpoint-at-a-time-2b12e775f4b7?postPublishedType=initial">introducing legacy2go</a> article.</p>
+
+    <h2>Why migrate Laravel to Go</h2>
+    <p>Laravel is a strong framework for web applications. Production systems accumulate business rules, database operations, background jobs, and third-party integrations. For applications with substantial traffic, Go can use less memory per request and handle more concurrent work on the same servers.</p>
+    <p>Laravel Go makes that move practical. It keeps familiar ideas — routing, validation, models, queues, workflows, and mail — on Go’s <code>net/http</code> and Go’s concurrency model.</p>
+    <p>The open question is how to move an existing application without rewriting every behavior by hand. An established Laravel app is more than a tree of PHP files. It holds:</p>
+    <ul>
+      <li>Business rules and workflows</li>
+      <li>Controllers and form requests</li>
+      <li>Models, relationships, and database operations</li>
+      <li>Authentication and authorization</li>
+      <li>Background jobs and scheduled tasks</li>
+      <li>Events, listeners, and notifications</li>
+      <li>Third-party integrations</li>
+      <li>HTTP response contracts and side effects</li>
+    </ul>
+    <p>Translating syntax is the easy part. Preserving those behaviors is the work.</p>
+
+    <h2>The idea behind legacy2go</h2>
+    <p>legacy2go is three cooperating parts. The command does not need to understand every business rule. It extracts the inventory, the dependencies, and the pieces that have a direct Laravel Go shape. The agent does the implementation. The workflow keeps the agent inside one endpoint, behind an approved description of that endpoint, and in front of tests.</p>
+    <div class="cards">
+      <div class="card">
+        <strong>Application analysis</strong>
+        Discover what exists in the Laravel app and put it in an ordered queue.
+      </div>
+      <div class="card">
+        <strong>AI-powered migration</strong>
+        Give an agent that queue, the generated draft, the dependencies, and instructions, and let it implement one endpoint.
+      </div>
+      <div class="card">
+        <strong>Behavioral verification</strong>
+        Compare the new application with the original, with evidence for each rule.
+      </div>
+    </div>
+    <p>Generated handlers are starting points. Some contain a basic query or validation structure. Others return <code>501</code>. A job can have an empty <code>Handle</code>. Blade, Livewire, and Filament are not translated. The agent migrates the behavior.</p>
+
+    <h2>Why the agent needs more than the repository</h2>
+    <p>Asking an agent to convert a whole Laravel application produces a lot of code. Producing code is not the same as producing a working replacement. Dependencies and business rules are spread across files.</p>
+    <p><code>POST /api/posts</code> can look like one controller action and still depend on:</p>
+    <ul>
+      <li>Authentication and authorization</li>
+      <li>Request validation</li>
+      <li>Database transactions</li>
+      <li>Related models</li>
+      <li>Cache invalidation</li>
+      <li>Event dispatching</li>
+      <li>Background jobs</li>
+      <li>External API calls</li>
+      <li>A specific HTTP response shape</li>
+    </ul>
+    <p>An agent that only reads the controller misses part of the implementation. legacy2go analyzes the application first, then migrates one endpoint at a time.</p>
+
+    <h2>What you need</h2>
+    <p>Three directories, kept apart:</p>
+    <ol class="plain">
+      <li>This repository. It is a command you run with <code>go run ./cmd/legacy2go</code>. It does not run inside the Laravel Go app. Do not add it to that app’s <code>go.mod</code>.</li>
+      <li>The existing Laravel PHP app, the folder that contains <code>artisan</code>.</li>
+      <li>A new Laravel Go app from <code>laravel new</code>. That app depends only on <code>go.laravel.com</code>.</li>
+    </ol>
+    <pre>git clone https://github.com/mehdi-fathi/Legacy2go.git
+cd Legacy2go</pre>
+    <pre>curl -fsSL https://laravel.com/install.sh | sh
+laravel new blog-go</pre>
+    <p>Keep the module path as <code>app</code>, which matches the generated files. If you pass <code>-module</code> when you write the draft, use that module path in the new app instead.</p>
+    <p>This repository builds with Go 1.24. The new app uses the Go version required by <code>go.laravel.com</code> (1.27 in the first beta). Use that newer toolchain inside the app.</p>
+
+    <h2>Four steps</h2>
+    <ol class="steps">
+      <li>
+        <span class="kicker">Scan the Laravel application</span>
+        From this repository:
+        <pre>go run ./cmd/legacy2go scan /path/to/laravel-php
+go run ./cmd/legacy2go write /path/to/laravel-php -o out</pre>
+        <p><code>scan</code> prints an inventory. <code>write</code> creates the migration artifacts. Environment names from <code>.env.example</code> are recorded. Values are not copied.</p>
+        <table>
+          <thead><tr><th>File</th><th>Purpose</th></tr></thead>
+          <tbody>
+            <tr><td><code>MIGRATION.md</code></td><td>Human-readable migration report</td></tr>
+            <tr><td><code>inventory.json</code></td><td>Scanned application inventory</td></tr>
+            <tr><td><code>plan.json</code></td><td>Classified migration plan</td></tr>
+            <tr><td><code>queue.json</code></td><td>Ordered queue, with dependencies</td></tr>
+            <tr><td><code>generated/</code></td><td>Initial Laravel Go source files</td></tr>
+          </tbody>
+        </table>
+        <p>The inventory includes routes, models, migrations, controllers, form requests, jobs, mail, events, listeners, middleware, commands, policies, views, seeders, factories, notifications, observers, enums, and configuration files.</p>
+        <p>Each component gets one status. The agent starts from this inventory.</p>
+        <table>
+          <thead><tr><th>Status</th><th>Meaning</th></tr></thead>
+          <tbody>
+            <tr><td><code>generate</code></td><td>The mapping is mechanical. Examples: a supported Eloquent model, a migration, a form request written with string rules.</td></tr>
+            <tr><td><code>review</code></td><td>A Go file or route exists, and the behavior still has to be implemented or checked. A handler may be only a skeleton.</td></tr>
+            <tr><td><code>manual</code></td><td>No finished Go file was written. Mail, events, listeners, policies, commands, channels, closure routes, Blade, and unsupported packages land here.</td></tr>
+          </tbody>
+        </table>
+      </li>
+      <li>
+        <span class="kicker">Create the Laravel Go app and merge the draft</span>
+        Copy new files from <code>out/generated/</code> into the app: models, migration files, and handler packages.
+        <p>Append new migrations, jobs, listeners, and commands to the <code>All</code> slice the skeleton already has. Keep the skeleton users, cache, and jobs migrations. Keep route names unique. API routes are already mounted at <code>/api</code>, so do not prefix those paths again.</p>
+        <p class="note">Append to <code>migrations.All</code>. Replacing <code>database/migrations/migrations.go</code> drops the users table, and a foreign key such as <code>posts.user_id</code> then has nothing to point at.</p>
+        <p>Generated models can keep column types, nullable fields, JSON names, timestamps, and supported relationships. String validation rules become a struct with a <code>Rules</code> method. Routes are registration, not finished handlers.</p>
+        <p>At this point the app is a draft. It does not yet reproduce the original behavior. That is the agent’s work. Inside the Laravel Go app, run:</p>
+        <pre>gofmt -w .
+go vet ./...
+go test ./...</pre>
+      </li>
+      <li>
+        <span class="kicker">Migrate one endpoint with the agent</span>
+        Open this repository in Cursor so <code>/go-migrator</code> is available. Keep the migration notes in <code>.migra</code> inside the Laravel Go project. That directory is the workspace the agent reads and writes. It is not application source.
+        <p>From the Laravel Go project:</p>
+        <pre>mkdir -p .migra
+cp /path/to/Legacy2go/.agents/templates/migration-plans/config.yaml.tmpl .migra/config.yaml</pre>
+        <p>Set the three paths. Use the real folders on your machine. Do not put secrets in this file.</p>
+        <pre>legacy.path: /path/to/your/laravel-php
+target.path: /path/to/your/laravel-go
+draft.path: /path/to/legacy2go/out</pre>
+        <p>A full config also names the project, database, and AI provider. Start from the template. A run for <code>POST /api/posts</code> fills this tree:</p>
+        <pre>.migra/
+├── config.yaml
+├── LEGACY-PROJECT.md
+├── draft/
+├── specs/
+│   └── endpoints/
+├── legacy-analysis/
+├── migration/
+│   └── POST-api-posts/
+└── verification/
+    └── POST-api-posts/</pre>
+        <table>
+          <thead><tr><th>Path</th><th>What it holds</th></tr></thead>
+          <tbody>
+            <tr><td><code>config.yaml</code></td><td>Paths to the Laravel app, the Laravel Go app, and the draft</td></tr>
+            <tr><td><code>LEGACY-PROJECT.md</code></td><td>Shared overview of runtime, packages, database, and routes</td></tr>
+            <tr><td><code>draft/</code></td><td>Scan output: inventory, plan, queue, and generated Go</td></tr>
+            <tr><td><code>specs/endpoints/</code></td><td>One Markdown spec and one JSON spec per endpoint</td></tr>
+            <tr><td><code>legacy-analysis/</code></td><td>Project and per-endpoint analysis notes</td></tr>
+            <tr><td><code>migration/&lt;id&gt;/plan/</code></td><td>Approved contract, checklist, and parity reports</td></tr>
+            <tr><td><code>migration/&lt;id&gt;/analysis/</code></td><td>Endpoint, dependency, database, and business-logic notes</td></tr>
+            <tr><td><code>migration/&lt;id&gt;/graph/call-graph.md</code></td><td>How the endpoint reaches services, models, and side effects</td></tr>
+            <tr><td><code>verification/&lt;id&gt;/</code></td><td>Review notes, behavior checks, and parity results</td></tr>
+          </tbody>
+        </table>
+        <p><code>legacy-analysis/</code> keeps one general note and one endpoint note for each pass: project discovery, Laravel structure, dependencies, database, endpoints, and business logic.</p>
+        <p>Besides <code>ENDPOINT-DOC.md</code>, a run writes <code>plan.md</code>, <code>plan.json</code>, <code>checklist.md</code>, <code>logic-parity.md</code>, <code>response-parity.md</code>, and <code>report.md</code>. The report rolls those checks into one progress figure. Each <code>/go-migrator</code> run adds one slug under <code>migration/</code> and <code>verification/</code>, named from the method and path, such as <code>POST-api-posts</code>.</p>
+
+        <h3>Follow the dependency queue</h3>
+        <p><code>queue.json</code> is already in dependency order. Walk it from the lowest phase. An endpoint behind authentication cannot be checked until login works.</p>
+        <ol class="plain">
+          <li>Packages</li>
+          <li>Database migrations</li>
+          <li>Models</li>
+          <li>Factories</li>
+          <li>Validation</li>
+          <li>Routes</li>
+          <li>Handlers</li>
+          <li>Jobs</li>
+          <li>Mail</li>
+          <li>Commands</li>
+          <li>Pages</li>
+        </ol>
+
+        <h3>Approve the endpoint document</h3>
+        <p>When that endpoint’s dependencies are ready:</p>
+        <pre>/go-migrator POST /api/posts</pre>
+        <p>The agent reads the route, controller, form request, models, middleware, and side effects, then writes:</p>
+        <pre>.migra/migration/POST-api-posts/plan/ENDPOINT-DOC.md</pre>
+        <p>The document is the contract: route and middleware, controller behavior, validation, models and database operations, authorization, responses and errors, and the source files and line numbers. Read it. Approve it before any Go behavior is written. Approval stops the agent from implementing an incomplete picture of the PHP.</p>
+
+        <h3>Let the agent implement the endpoint</h3>
+        <p>After approval, the agent stays on that endpoint. It follows the PHP past the controller into services, models, middleware, and database operations. It reads the target app’s layout and the Laravel Go docs installed with that app. It replaces stubs with validation, queries, authorization, redirects, and side effects. It respects the queue. It adds feature tests with <code>tests.New(t)</code> and real HTTP requests.</p>
+        <p>One endpoint per run. The next URL is a new <code>/go-migrator</code> run.</p>
+      </li>
+      <li>
+        <span class="kicker">Verify behavior</span>
+        A program can compile and still return a different response, write a different row, or skip a side effect. Verification is part of the migration, not a follow-up.
+        <h3>Logic parity</h3>
+        <pre>.migra/migration/POST-api-posts/plan/logic-parity.md</pre>
+        <p>This checklist lists the business rules, validation, database operations, and side effects that have to survive. Each row starts as <code>TODO</code>. After implementation, mark it <code>PASS</code>, <code>FAIL</code>, <code>PARTIAL</code>, or <code>WAIVED</code>. <code>PASS</code> needs evidence, such as a test name or a captured result. <code>WAIVED</code> is a difference you accept, with the reason written down.</p>
+        <h3>Response parity</h3>
+        <p>Scenarios live in <code>.migra/migration/POST-api-posts/plan/response-parity.md</code>. The agent sends the same requests to PHP and to Laravel Go and writes:</p>
+        <pre>.migra/verification/POST-api-posts/response-parity/
+├── scenarios.json
+├── raw/
+│   ├── legacy/
+│   └── go/
+├── results.json
+├── SUMMARY.md
+└── report.html</pre>
+        <ul>
+          <li><code>scenarios.json</code> lists the requests. Success cases use an <code>R</code> id. Error cases use an <code>E</code> id.</li>
+          <li><code>raw/legacy/</code> and <code>raw/go/</code> store each captured response.</li>
+          <li><code>results.json</code> compares responses leaf by leaf: HTTP status, content type, and every JSON field.</li>
+          <li><code>SUMMARY.md</code> is the short verdict.</li>
+          <li><code>report.html</code> is the same comparison in a browser.</li>
+        </ul>
+        <p>The comparison counts matched, missing, and type-mismatched leaves and records a match percentage. The checklist records each scenario as <code>PASS</code>, <code>FAIL</code>, <code>PARTIAL</code>, or <code>WAIVED</code>, with the status from each app and any body differences. PHP is the reference.</p>
+        <p>Timestamps, CSRF tokens, and session cookies are ignored or normalized. These two timestamps are the same instant:</p>
+        <pre>2026-06-01T11:00:00.000000Z
+2026-06-01T11:00:00Z</pre>
+        <p>A scenario passes when the status and the compared fields match. A transport failure is <code>ERROR</code>. It is not a silent pass. Side effects that never appear in the body, such as a database write or a call to another service, go in <code>.migra/verification/&lt;endpoint&gt;/behavior.md</code>. Database effects, jobs, and mail are also checked through the logic report and the feature tests.</p>
+        <p>An endpoint is done when the document is approved, the behavior is implemented, the tests pass, and the verification reports have no unexplained failure.</p>
+      </li>
+    </ol>
+
+    <h2>Across the whole application</h2>
+    <p>The same process applies to every endpoint. Five rules keep a single-endpoint run from turning into an unbounded rewrite:</p>
+    <ul>
+      <li><strong>Context before implementation.</strong> The endpoint document exists and is approved before Go behavior is written.</li>
+      <li><strong>Dependencies before endpoints.</strong> Follow <code>queue.json</code>.</li>
+      <li><strong>One endpoint at a time.</strong> Each run stays focused and traceable.</li>
+      <li><strong>Tests as evidence.</strong> The agent’s summary is not proof. Tests and the verification reports are.</li>
+      <li><strong>PHP stays the reference.</strong> When the two apps disagree, the original behavior is the expected behavior unless you explicitly accept the difference.</li>
+    </ul>
+    <p>The agent can read related files, write Go, and generate tests. The queue, the approval gate, and the reports keep that work inside the migration.</p>
+
+    <h2>What the generator leaves for you</h2>
+    <p>Some Laravel features have a Laravel Go shape that you still register by hand:</p>
+    <ul>
+      <li>Mailables become entries in <code>mails</code>. <code>Build</code> returns a <code>mail.Message</code>.</li>
+      <li>Events are structs.</li>
+      <li>Listeners are functions listed in <code>listeners.All</code>.</li>
+      <li>Commands are listed in <code>commands.All</code> and scheduled from <code>commands/schedule.go</code>.</li>
+      <li>Policies become <code>auth.Ability</code> checks beside the model.</li>
+    </ul>
+    <p>Livewire, Filament, Sanctum, Passport, Horizon, Telescope, Cashier, and Spatie packages need an application decision. Rebuild Livewire and Filament in Inertia or views. Laravel Go includes session auth and social login for Google, GitHub, and Microsoft. Token auth and billing stay application code. legacy2go names these gaps. It does not emit code that only looks finished. The agent can then implement the replacement that fits this app.</p>
+
+    <h2>Getting started</h2>
+    <ol class="plain">
+      <li>Clone this repository, install the Laravel CLI, and create the Laravel Go app with <code>laravel new</code>.</li>
+      <li>Write the draft: <code>go run ./cmd/legacy2go write /path/to/laravel -o out</code>.</li>
+      <li>Merge new files. Append to each <code>All</code> slice. Leave the skeleton registration files in place.</li>
+      <li>Copy the config template to <code>.migra/config.yaml</code> and set <code>legacy.path</code>, <code>target.path</code>, and <code>draft.path</code>.</li>
+      <li>Walk <code>queue.json</code> from the lowest phase.</li>
+      <li>Run <code>/go-migrator</code> for one endpoint. Approve <code>ENDPOINT-DOC.md</code> before implementation.</li>
+      <li>In the Laravel Go app, run <code>gofmt</code>, <code>go vet ./...</code>, and <code>go test ./...</code>.</li>
+    </ol>
+    <p>Those checks are required. They are not the definition of done.</p>
+
+    <h2>When the app is done</h2>
+    <ul>
+      <li>Every shipped route, job, and scheduled command is implemented and has a test.</li>
+      <li>Every new migration, job, listener, command, and workflow is in its <code>All</code> list.</li>
+      <li><code>review</code> and <code>manual</code> items are implemented or explicitly dropped.</li>
+      <li>No user-facing path still returns <code>501</code>, echoes form input, or has an empty <code>Handle</code>.</li>
+    </ul>
+    <p>The command supplies the inventory, the dependencies, and the generated structures. The agent does the implementation. Verification is the evidence that the new app still behaves like the PHP app. The goal is a rebuilt application whose behavior you can check, one endpoint at a time.</p>
+
+    <footer>
+      Article: <a href="https://mehdifathi-developer.medium.com/introducing-legacy2go-migrate-a-laravel-app-to-laravel-go-with-ai-one-endpoint-at-a-time-2b12e775f4b7?postPublishedType=initial">Introducing legacy2go</a>.
+      Repository: <a href="https://github.com/mehdi-fathi/Legacy2go">mehdi-fathi/Legacy2go</a>.
+      Framework: <a href="https://laravel.com/go/docs">Laravel Go docs</a>.
+      Local notes: <a href="migrate-one-url.md">migrate-one-url.md</a>.
+      Framework calls come from the Laravel Go app’s <code>writing-laravel-go-apps</code> skill, not from this page.
+    </footer>
+  </main>
+</body>
+</html>

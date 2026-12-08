@@ -1,5 +1,7 @@
 # legacy2go
 
+![legacy2go: migrate a Laravel app to Laravel Go, one endpoint at a time](https://miro.medium.com/v2/resize:fit:1400/format:webp/1*vQ7u_I6tLa2cI1wm0OnVVQ.png)
+
 `legacy2go` is a separate repository and a command-line tool. It reads a Laravel PHP application and writes a first draft of that application in [Laravel Go](https://laravel.com/go/docs).
 
 It is not a package you add to the Laravel Go app. Do not put it in that app's `go.mod`, and do not import it from a handler or from `bootstrap/app.go`. The running app depends only on `go.laravel.com`.
@@ -7,6 +9,22 @@ It is not a package you add to the Laravel Go app. Do not put it in that app's `
 The command inventories routes, models, migrations, form requests, jobs, mail, events, listeners, middleware, commands, and policies. It writes the pieces that have a direct Laravel Go shape: models, schema migrations, route registration, validation structs, and skeleton handlers and jobs. It does not translate method bodies, Blade, Livewire, Filament, or third-party packages. You finish one URL at a time until the Go app behaves like the PHP app.
 
 Laravel Go is a full-stack framework on Go's `net/http`: routing, validation, models, queues, workflows, mail, and Inertia. The framework module is `go.laravel.com`. The application skeleton and its agent guide live in [laravel/go](https://github.com/laravel/go) on the `0.x` branch. Background is in [Introducing Laravel Go](https://laravel.com/blog/introducing-laravel-for-go).
+
+## Usage
+
+Keep three folders: this repository, the Laravel app (the folder with `artisan`), and a new Laravel Go app from `laravel new`.
+
+```bash
+go run ./cmd/legacy2go scan /path/to/laravel
+go run ./cmd/legacy2go write /path/to/laravel -o out
+```
+
+1. Copy new files from `out/generated/` into the Laravel Go app. Append migrations, jobs, listeners, and commands to the `All` slices already in the skeleton.
+2. Copy `.agents/templates/migration-plans/config.yaml.tmpl` to `.migra/config.yaml`. Set `legacy.path`, `target.path`, and `draft.path`.
+3. Follow `out/queue.json` from the lowest phase. In Cursor, run `/go-migrator` for one endpoint and approve its endpoint doc before the agent writes behavior.
+4. In the Laravel Go app, run `gofmt -w .`, `go vet ./...`, and `go test ./...`.
+
+One endpoint per run. The app is done when every shipped route, job, and scheduled command has a test, and no user-facing handler is still a stub.
 
 ## Migrate one URL
 
@@ -21,7 +39,9 @@ Example: `POST /posts`.
 7. Compare the same requests on PHP and Laravel Go. Check the logic report and the golden test report.
 8. Add a feature test with `tests.New(t)` and run it. The URL is done when that test passes and the stub is gone.
 
-A longer walkthrough is in [help-doc/README.md](help-doc/README.md).
+Open [help-doc/guide.html](help-doc/guide.html) in a browser for the full walkthrough. The worked example for one URL is in [help-doc/migrate-one-url.md](help-doc/migrate-one-url.md).
+
+For more about this tool and how to use it, read [Introducing legacy2go: Migrate a Laravel App to Laravel Go with AI, One Endpoint at a Time](https://mehdifathi-developer.medium.com/introducing-legacy2go-migrate-a-laravel-app-to-laravel-go-with-ai-one-endpoint-at-a-time-2b12e775f4b7?postPublishedType=initial).
 
 ## Run the command
 
