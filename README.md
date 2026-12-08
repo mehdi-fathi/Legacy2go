@@ -12,19 +12,79 @@ Laravel Go is a full-stack framework on Go's `net/http`: routing, validation, mo
 
 ## Usage
 
-Keep three folders: this repository, the Laravel app (the folder with `artisan`), and a new Laravel Go app from `laravel new`.
+Keep three directories: this repository, the Laravel app (the folder with `artisan`), and a new Laravel Go app.
+
+```bash
+laravel new blog-go
+```
+
+Keep the module path as `app`. If you pass `-module` on `write`, use that path in the new app. This repository builds with Go 1.24. The new app uses the Go version required by `go.laravel.com` (1.27 in the first beta).
+
+### 1. Scan the Laravel application
+
+From this repository:
 
 ```bash
 go run ./cmd/legacy2go scan /path/to/laravel
 go run ./cmd/legacy2go write /path/to/laravel -o out
 ```
 
-1. Copy new files from `out/generated/` into the Laravel Go app. Append migrations, jobs, listeners, and commands to the `All` slices already in the skeleton.
-2. Copy `.agents/templates/migration-plans/config.yaml.tmpl` to `.migra/config.yaml`. Set `legacy.path`, `target.path`, and `draft.path`.
-3. Follow `out/queue.json` from the lowest phase. In Cursor, run `/go-migrator` for one endpoint and approve its endpoint doc before the agent writes behavior.
-4. In the Laravel Go app, run `gofmt -w .`, `go vet ./...`, and `go test ./...`.
+`scan` prints the inventory: routes, models, migrations, controllers, form requests, jobs, mail, events, listeners, middleware, commands, policies, views, and the key names in `.env.example`. Values from `.env` are not copied. `write` adds `MIGRATION.md`, `inventory.json`, `plan.json`, `queue.json`, and `generated/`. Each finding is `generate`, `review`, or `manual`.
 
-One endpoint per run. The app is done when every shipped route, job, and scheduled command has a test, and no user-facing handler is still a stub.
+### 2. Merge the draft
+
+Copy new files from `out/generated/` into the Laravel Go app: models, migration files, and handler packages. Append migrations, jobs, listeners, commands, and workflows to the `All` slices the skeleton already has. Leave `database/migrations/migrations.go` in place so the users, cache, and jobs tables stay. Add routes into the existing route files. API routes are already mounted at `/api`.
+
+The result is a draft. Handlers that create rows, send mail, or render pages are still stubs.
+
+### 3. Migrate one endpoint
+
+Open this repository in Cursor so `/go-migrator` is available. Create `.migra` here, in the workspace the agent can see, and point it at the other two directories:
+
+```bash
+mkdir -p .migra
+cp .agents/templates/migration-plans/config.yaml.tmpl .migra/config.yaml
+```
+
+```yaml
+legacy:
+  path: /path/to/laravel
+target:
+  path: /path/to/blog-go
+draft:
+  path: /path/to/legacy2go/out
+```
+
+Follow `out/queue.json` from the lowest phase: packages, migrations, models, factories, validation, routes, handlers, jobs, mail, commands, then pages. An endpoint behind authentication waits until login works.
+
+Then run one endpoint. `POST /api/posts` below is only an example. Use the method and path from your app:
+
+```text
+/go-migrator POST /api/posts
+```
+
+That run writes `.migra/migration/POST-api-posts/plan/ENDPOINT-DOC.md` and stops. The doc is the contract: route, middleware, validation, models, authorization, responses, and the PHP files behind them. Read it. When it matches the PHP, reply that the endpoint doc is approved. The agent then replaces the stub and adds a feature test with `tests.New(t)`. The next URL is a new `/go-migrator` run.
+
+### 4. Verify
+
+Send the same requests to PHP and to Laravel Go. PHP is the reference.
+
+- Logic checklist: `.migra/migration/POST-api-posts/plan/logic-parity.md`
+- HTTP comparison: `.migra/verification/POST-api-posts/response-parity/report.html`
+
+Each rule starts as `TODO`. Mark it `PASS`, `FAIL`, `PARTIAL`, or `WAIVED`. `PASS` needs a test name or a captured result. Timestamps, CSRF tokens, and session cookies are ignored. An endpoint is done when the document is approved, the tests pass, and the reports have no unexplained failure.
+
+In the Laravel Go app:
+
+```bash
+gofmt -w .
+go vet ./...
+go test ./...
+```
+
+The app is done when every shipped route, job, and scheduled command has a test, and no user-facing handler is still a stub.
+
+The same workflow, with the reasoning behind each step, is in [Introducing legacy2go: Migrate a Laravel App to Laravel Go with AI, One Endpoint at a Time](https://mehdifathi-developer.medium.com/introducing-legacy2go-migrate-a-laravel-app-to-laravel-go-with-ai-one-endpoint-at-a-time-2b12e775f4b7?postPublishedType=initial).
 
 ## Migrate one URL
 
@@ -39,9 +99,7 @@ Example: `POST /posts`.
 7. Compare the same requests on PHP and Laravel Go. Check the logic report and the golden test report.
 8. Add a feature test with `tests.New(t)` and run it. The URL is done when that test passes and the stub is gone.
 
-Open [help-doc/guide.html](help-doc/guide.html) in a browser for the full walkthrough. The worked example for one URL is in [help-doc/migrate-one-url.md](help-doc/migrate-one-url.md).
-
-For more about this tool and how to use it, read [Introducing legacy2go: Migrate a Laravel App to Laravel Go with AI, One Endpoint at a Time](https://mehdifathi-developer.medium.com/introducing-legacy2go-migrate-a-laravel-app-to-laravel-go-with-ai-one-endpoint-at-a-time-2b12e775f4b7?postPublishedType=initial).
+The worked example for `POST /posts` is in [help-doc/migrate-one-url.md](help-doc/migrate-one-url.md).
 
 ## Run the command
 
